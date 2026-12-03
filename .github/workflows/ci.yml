@@ -1,4 +1,4 @@
-name System Health Analyzer CI
+name: System Health Analyzer CI
 
 on:
   push:
@@ -8,13 +8,13 @@ jobs:
   test:
     runs-on: ubuntu-lasest
     steps:
-      -name: Checkout source code
-       uses: actions/checkout@v6
-      -name: Set up Python
-       uses: actions/setup-python@v5
-       with:
-        python-version: "3.13"
-      -name: Install Pytes
-       run: Python -m pip install pytest
-      -name: Run tests
-       run: Python -m pytest tests/test_health.py
+      - name: Checkout source code
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Pytes
+        run: Python -m pip install pytest
+      - name: Run tests
+        run: Python -m pytest tests/test_health.py
