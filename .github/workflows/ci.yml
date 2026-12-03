@@ -18,6 +18,12 @@ jobs:
         run: python -m pip install pytest
       - name: Run tests
         run: python -m pytest tests/test_health.py
+      
+      - name: Upload application artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: system-health-analyzer
+          path: src/
 
   deploy-development:
     needs: test
@@ -25,5 +31,11 @@ jobs:
     environment: development      
 
     steps:
+      - name: Download application artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: system-health-analyzer
+          path: app
+          
       - name: Deploy to development
         run : echo "Deploying System Health Analyzer to development"
