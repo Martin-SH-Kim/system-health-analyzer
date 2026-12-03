@@ -29,9 +29,12 @@ jobs:
           path: src/
 
   deploy-development:
+    if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
     environment: development      
+        
+
 
     steps:
       - name: Download application artifact
