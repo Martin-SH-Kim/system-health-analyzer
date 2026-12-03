@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+       .dashboard {
+            display: grid;
+            grid-template-columns: 300px 300px;
+            gap: 20px;
+        }
+        body {
+            background-color: #111827;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            width: 250px;
+            padding: 20px;
+            border: 1px solid #374151;
+            background-color: #1f2937;
+ 
+        }
+    </style>
+</head>
+
+<script>
+    async function updateStatus() {
+        const response = await fetch("/api/status");
+        const data = await response.json();
+
+        document.getElementById("cpu").textContent = data.cpu + "%";
+        document.getElementById("memory").textContent = data.memory + "%";
+        document.getElementById("disk").textContent = data.disk + "%";
+        document.getElementById("network").textContent = data.network + "%";
+    }
+
+    setInterval(updateStatus, 3000);
+</script>
+
+<body>
+
+    <h1>System Health Analyzer</h1>
+    <div class="dashboard">
+
+        <div class="card">
+            <h2>CPU</h2>
+            <p id="cpu">{{ cpu }}%</p>
+        </div>
+
+        <div class="card">
+            <h2>MEMORY</h2>
+            <p id="memory">{{ memory }}%</p>
+        </div>
+
+        <div class="card">
+        <h2>DISK</h2>
+        <p id="disk">{{ disk }}%</p>
+        </div>
+
+        <div class="card">
+            <h2>NETWORK</h2>
+            <p id="network">{{ network }}%</p>
+        </div>
+    </div>
+</body>
+
+</html>
