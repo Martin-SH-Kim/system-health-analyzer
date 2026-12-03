@@ -2,7 +2,10 @@ name: System Health Analyzer CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/add-warning-test]
+  
+  pull_request:
+    branches: [main, feature/add-warning-test]  
 
 jobs:
   test:
@@ -26,9 +29,12 @@ jobs:
           path: src/
 
   deploy-development:
+    if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
     environment: development      
+        
+
 
     steps:
       - name: Download application artifact
@@ -36,6 +42,6 @@ jobs:
         with:
           name: system-health-analyzer
           path: app
-          
+
       - name: Deploy to development
         run : echo "Deploying System Health Analyzer to development"
