@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            background-color: #111827;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .search-box {
+            padding: 20px;
+            background-color: #1f2937;
+        }
+
+        #cpuHistoryChart {
+            width: 100%;
+            height: 300px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>System Health History</h1>
+
+    <h2>CPU History</h2>
+    <canvas id="cpuHistoryChart"></canvas>
+
+    <div class="search-box">
+        <label>시작 시간</label>
+        <input type="datetime-local" id="startTime">
+
+        <label>종료 시간</label>
+        <input type="datetime-local" id="endTime">
+
+        <button id="searchButton">조회</button>
+    </div>
+
+    <script>
+        function drawHistoryChart(canvasId, data, field) {
+            const canvas = document.getElementById(canvasId);
+
+            canvas.width = canvas.clientWidth;
+            canvas.height = 300;
+
+            const ctx = canvas.getContext("2d");
+
+            const paddingLeft = 40;
+            const paddingRight = 10;
+            const paddingTop = 20;
+            const paddingBottom = 30;
+
+            const chartWidth =
+                canvas.width - paddingLeft - paddingRight;
+
+            const chartHeight =
+                canvas.height - paddingTop - paddingBottom;
+
+            // 이전 조회 결과 지우기
+            ctx.clearRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            // Y축 기준선과 퍼센트 표시
+            ctx.strokeStyle = "#374151";
+            ctx.lineWidth = 1;
+
+            [0, 25, 50, 75, 100].forEach(value => {
+                const y =
+                    paddingTop +
+                    chartHeight -
+                    (value / 100 * chartHeight);
+
+                ctx.beginPath();
+                ctx.moveTo(paddingLeft, y);
+                ctx.lineTo(
+                    paddingLeft + chartWidth,
+                    y
+                );
+                ctx.stroke();
+
+                ctx.fillStyle = "#9ca3af";
+                ctx.font = "12px Arial";
+                ctx.textAlign = "left";
+
+                ctx.fillText(
+                    value + "%",
+                    5,
+                    y + 4
+                );
+            });
+
+            // 데이터가 2개 미만이면 선 그래프를 그리지 않음
+            if (data.length < 2) {
+                return;
+            }
+
+            // CPU 데이터 선 그리기
+            ctx.beginPath();
+
+            const stepX =
+                chartWidth / (data.length - 1);
+
+            data.forEach((item, index) => {
+                const x =
+                    paddingLeft + index * stepX;
+
+                const value = item[field];
+
+                const y =
+                    paddingTop +
+                    chartHeight -
+                    (value / 100 * chartHeight);
+
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+
+            ctx.strokeStyle = "#22c55e";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // X축 시간 표시
+            const firstTime =
+                data[0].timestamp;
+
+            const middleTime =
+                data[Math.floor(data.length / 2)].timestamp;
+
+            const lastTime =
+                data[data.length - 1].timestamp;
+
+            ctx.fillStyle = "#9ca3af";
+            ctx.font = "12px Arial";
+
+            ctx.textAlign = "left";
+            ctx.fillText(
+                firstTime,
+                paddingLeft,
+                canvas.height - 5
+            );
+
+            ctx.textAlign = "center";
+            ctx.fillText(
+                middleTime,
+                paddingLeft + chartWidth / 2,
+                canvas.height - 5
+            );
+
+            ctx.textAlign = "right";
+            ctx.fillText(
+                lastTime,
+                paddingLeft + chartWidth,
+                canvas.height - 5
+            );
+        }
+
+
+        document
+            .getElementById("searchButton")
+            .addEventListener(
+                "click",
+                async function() {
+
+                    const startTime =
+                        document.getElementById(
+                            "startTime"
+                        ).value;
+
+                    const endTime =
+                        document.getElementById(
+                            "endTime"
+                        ).value;
+
+                    console.log(
+                        "시작:",
+                        startTime
+                    );
+
+                    console.log(
+                        "종료:",
+                        endTime
+                    );
+
+                    const response =
+                        await fetch(
+                            `/api/history?start=${startTime}&end=${endTime}`
+                        );
+
+                    const data =
+                        await response.json();
+
+                    console.log(data);
+
+                    drawHistoryChart(
+                        "cpuHistoryChart",
+                        data,
+                        "cpu"
+                    );
+                }
+            );
+    </script>
+
+</body>
+
+</html>
