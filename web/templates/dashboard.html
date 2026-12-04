@@ -5,7 +5,7 @@
     <style>
        .dashboard {
             display: grid;
-            grid-template-columns: 300px 300px;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 20px;
         }
         body {
@@ -14,27 +14,110 @@
             font-family: Arial, sans-serif;
         }
         .card {
-            width: 250px;
             padding: 20px;
             border: 1px solid #374151;
             background-color: #1f2937;
- 
+        }
+        .normal {
+            color: #22c55e;
+        }
+        .warning {
+            color: #facc15;
+        }
+        .critical {
+            color: #ef4444;
+        }
+
+        #cpuChart,
+        #memoryChart {
+            width: 100%;
+            height: 250px;
+            display: block;
         }
     </style>
 </head>
 
 <script>
+    const cpuHistory = [];
+    const memoryHistory = [];
+
+    const maxHistory = 20;
+    const refreshInterval = 1000;
+
+    function drawChart(canvasId, history) {
+        const canvas = document.getElementById(canvasId);
+
+        canvas.width = canvas.clientWidth;
+        canvas.height = 250;
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+
+        const stepX = canvas.width / (maxHistory - 1);
+
+        history.forEach((value, index) => {
+            const x = index * stepX;
+            const y = canvas.height - (value / 100 * canvas.height);
+
+            if (index === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        });
+
+        ctx.strokeStyle = "#ec4899";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+
     async function updateStatus() {
         const response = await fetch("/api/status");
         const data = await response.json();
 
+        cpuHistory.push(data.cpu);
+        memoryHistory.push(data.memory);
+
+        if (cpuHistory.length > maxHistory) {
+            cpuHistory.shift();
+        }
+
+        if (memoryHistory.length > maxHistory) {
+            memoryHistory.shift();
+        }
+
+        drawChart("cpuChart", cpuHistory);
+        drawChart("memoryChart", memoryHistory);
+
         document.getElementById("cpu").textContent = data.cpu + "%";
+        document.getElementById("cpu_status").textContent = data.cpu_status;
+
         document.getElementById("memory").textContent = data.memory + "%";
+        document.getElementById("memory_status").textContent = data.memory_status;
+
         document.getElementById("disk").textContent = data.disk + "%";
+        document.getElementById("disk_status").textContent = data.disk_status;
+
         document.getElementById("network").textContent = data.network + "%";
+        document.getElementById("network_status").textContent = data.network_status;
+
+        document.getElementById("cpu_status").className =
+            data.cpu_status.toLowerCase();
+
+        document.getElementById("memory_status").className =
+            data.memory_status.toLowerCase();
+
+        document.getElementById("disk_status").className =
+            data.disk_status.toLowerCase();
+
+        document.getElementById("network_status").className =
+            data.network_status.toLowerCase();
     }
 
-    setInterval(updateStatus, 3000);
+    updateStatus();
+    setInterval(updateStatus, refreshInterval);
 </script>
 
 <body>
@@ -45,23 +128,32 @@
         <div class="card">
             <h2>CPU</h2>
             <p id="cpu">{{ cpu }}%</p>
+            <p id="cpu_status">-</p>
         </div>
 
         <div class="card">
             <h2>MEMORY</h2>
             <p id="memory">{{ memory }}%</p>
+            <p id="memory_status">-</p>
         </div>
 
         <div class="card">
         <h2>DISK</h2>
         <p id="disk">{{ disk }}%</p>
+        <p id="disk_status">-</p>
         </div>
 
         <div class="card">
             <h2>NETWORK</h2>
             <p id="network">{{ network }}%</p>
+            <p id="network_status">-</p>
         </div>
     </div>
+
+    <h2>CPU Usage History</h2>
+    <canvas id="cpuChart"></canvas>
+    <h2>Memory Usage History</h2>
+    <canvas id="memoryChart"></canvas>
 </body>
 
 </html>
