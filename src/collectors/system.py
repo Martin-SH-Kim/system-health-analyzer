@@ -32,8 +32,14 @@ class SystemStatus:
 
 def collect_system_status() -> SystemStatus:
     memory = psutil.virtual_memory()
-    disk = psutil.disk_usage("c:\\")
-    network_stats = psutil.net_if_stats()["Ethernet"]
+    disk_path = "C:\\" if platform.system() == "Windows" else "/"
+    disk = psutil.disk_usage(disk_path)
+    network_interfaces = psutil.net_if_stats()
+    network_stats = next(
+        (stats for name, stats in network_interfaces.items()
+         if name != "lo" and stats.isup),
+         next(iter(network_interfaces.values()))
+    )
     network_io1 = psutil.net_io_counters()
     time.sleep(1)
     network_io2 = psutil.net_io_counters()
@@ -46,7 +52,7 @@ def collect_system_status() -> SystemStatus:
     network_current=max(network_sent, network_recv)
     network_percent=round(
     network_current / network_stats.speed * 100, 2
-    )
+            )
     return SystemStatus(
         hostname=platform.node(),
         os=f"{platform.system()} {platform.release()}",
