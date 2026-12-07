@@ -27,7 +27,14 @@ jobs:
         with:
           name: system-health-analyzer
           path: src/
-
+  docker-build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+      - name: Build Docker image
+        run: docker build -t system-health-analyzer:${{ github.sha }} .
   deploy-development:
     if: github.event_name == 'push'
     needs: test
